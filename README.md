@@ -2,7 +2,7 @@
 
 Generate a [GitLab CI child pipeline][child] from the output of
 [nix-eval-jobs][] (or the faster `iets eval-jobs` from [iets][]), with
-one job per derivation and `needs` derived from the Nix dependency
+one job per attribute and `needs` derived from the Nix dependency
 graph. Derivations whose outputs are already in a binary cache or in
 the local store get no job.
 
