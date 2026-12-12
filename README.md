@@ -72,7 +72,7 @@ and generate the pipeline with
 ## Using iets
 
 [iets][] `eval-jobs` is a faster drop-in replacement for
-nix-eval-jobs:
+`nix-eval-jobs`:
 
 ```sh
 iets eval-jobs --flake .#checks --force-recurse --check-cache-status \
@@ -102,12 +102,43 @@ iets eval-jobs --flake .#checks --force-recurse --check-cache-status \
 ## Requirements and limitations
 
 - The generated jobs build the `.drv` files instantiated by
-  nix-eval-jobs, so they must run on a runner that shares the Nix
+  `nix-eval-jobs`, so they must run on a runner that shares the Nix
   store with the evaluating job (e.g. a shell runner on the same
   machine or a shared `/nix` volume). Use `--gc-roots-dir` so that the
   `.drv` files are not garbage-collected before the jobs run.
 - GitLab limits the number of `needs` per job (50 by default). A
   warning is printed when a job exceeds it.
+
+## Comparison with [nix-fast-build][]
+
+With both tools, `.gitlab-ci.yml` stays short (see the
+[example](#gitlab-ci-example) above). The differences are:
+
+- **CI jobs:** `nix-fast-build` also uses `nix-eval-jobs` internally,
+  but it builds everything in a single CI job. `nix-gitlab-dag`
+  generates one job per derivation that needs to be built.
+- **Start of builds:** `nix-fast-build` starts building the first
+  derivations while evaluation is still running. `nix-gitlab-dag`
+  waits until evaluation finishes. With the faster `iets eval-jobs`,
+  this delay is small.
+- **Failing dependencies:** Without `--fail-fast`, `nix-fast-build`
+  may try to build a failing derivation several times, once for each
+  derivation that depends on it. This can make CI very slow and waste
+  resources. With `--fail-fast`, it stops at the first failure, so
+  derivations that would build fine are not built (and thus not pushed
+  to a binary cache). `nix-gitlab-dag` gives GitLab the real
+  dependency graph, so everything that can be built is built, and jobs
+  that depend on a failed job fail without being tried.
+- **Logs:** The single log of `nix-fast-build` can be very long and
+  hard to navigate, and GitLab may refuse to show it if it is too
+  long. `nix-fast-build` can write JUnit XML, which GitLab shows as
+  test results including the build output of each failed derivation,
+  but only after the whole pipeline finishes. With `nix-gitlab-dag`,
+  each derivation has its own job, so the log of a failed build can be
+  inspected in the GitLab UI right away, without waiting for the rest
+  of the pipeline.
+
+[nix-fast-build]: https://github.com/Mic92/nix-fast-build
 
 ## License
 
