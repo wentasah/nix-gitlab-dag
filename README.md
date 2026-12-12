@@ -10,6 +10,9 @@ the local store get no job.
 [nix-eval-jobs]: https://github.com/nix-community/nix-eval-jobs
 [iets]: https://github.com/numtide/iets
 
+<img width="2291" height="927" alt="gitlab-pipeline" src="https://github.com/user-attachments/assets/4423eaad-a0c5-4012-a439-b3714f3346aa" />
+
+
 ## Features
 
 - No job is generated for derivations whose outputs are already in
